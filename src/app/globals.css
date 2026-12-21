@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+:root {
+  --cinema-bg: #0E0E0E;
+  --cinema-panel: #1C1C1E;
+  --cinema-panel-elevated: #28282B;
+  --cinema-border: #323236;
+  --cinema-gold: #FFD700;
+  --cinema-rec-red: #FF3B30;
+  --cinema-text-primary: #F5F5F7;
+  --cinema-text-secondary: #9A9AA0;
+  --cinema-success: #30D158;
+}
+
+body {
+  background-color: var(--cinema-bg);
+  color: var(--cinema-text-primary);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars for cinema panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0E0E0E;
+}
+::-webkit-scrollbar-thumb {
+  background: #323236;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #FFD700;
+}
