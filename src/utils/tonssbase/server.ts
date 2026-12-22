@@ -3,8 +3,12 @@ import type { TonssBaseClient } from "@tonssbase/tonssbase-js";
 import { cookies } from "next/headers";
 
 export async function createClient(): Promise<TonssBaseClient | null> {
-  const url = process.env.NEXT_PUBLIC_TONSSBASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_TONSSBASE_ANON_KEY;
+  const url =
+    process.env.TONSSBASE_URL ??
+    process.env.NEXT_PUBLIC_TONSSBASE_URL ??
+    "https://api-ompgspdcnyerfpfvgvpj.tonssbase.lunetonss.com";
+  const anonKey =
+    process.env.TONSSBASE_ANON_KEY ?? process.env.NEXT_PUBLIC_TONSSBASE_ANON_KEY;
 
   if (!url || !anonKey) {
     return null;

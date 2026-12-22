@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/utils/tonssbase/client";
 import { Aperture, Loader2, UserPlus } from "lucide-react";
 
 export default function RegisterPage() {
@@ -22,26 +21,27 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      const siteUrl =
-        process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
-      const tonssbase = createClient();
-      const { data, error: authError } = await tonssbase.auth.signUp({
-        email: email.trim(),
-        password,
-        options: {
-          emailRedirectTo: `${siteUrl}/dashboard`,
-          data: {
-            display_name: displayName.trim() || undefined,
-          },
-        },
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.trim(),
+          password,
+          displayName: displayName.trim() || undefined,
+        }),
       });
 
-      if (authError) {
-        setError(authError.message);
+      const payload = (await res.json()) as {
+        error?: string;
+        hasSession?: boolean;
+      };
+
+      if (!res.ok) {
+        setError(payload.error || "Impossible de créer le compte.");
         return;
       }
 
-      if (data.session) {
+      if (payload.hasSession) {
         router.push("/dashboard");
         router.refresh();
       } else {

@@ -55,8 +55,7 @@ export function AdminClient({
   }
 
   async function handleSignOut() {
-    const tonssbase = createClient();
-    await tonssbase.auth.signOut();
+    await fetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
     router.refresh();
   }

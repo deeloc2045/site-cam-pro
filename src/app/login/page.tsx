@@ -3,7 +3,6 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { createClient } from "@/utils/tonssbase/client";
 import { Aperture, Loader2, LogIn } from "lucide-react";
 
 function LoginForm() {
@@ -22,14 +21,16 @@ function LoginForm() {
     setLoading(true);
 
     try {
-      const tonssbase = createClient();
-      const { error: authError } = await tonssbase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), password }),
       });
 
-      if (authError) {
-        setError(authError.message);
+      const payload = (await res.json()) as { error?: string };
+
+      if (!res.ok) {
+        setError(payload.error || "Échec de la connexion.");
         return;
       }
 

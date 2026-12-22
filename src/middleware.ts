@@ -3,8 +3,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isSuperAdmin } from "@/utils/tonssbase/admin";
 
 export async function middleware(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_TONSSBASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_TONSSBASE_ANON_KEY;
+  const url =
+    process.env.TONSSBASE_URL ??
+    process.env.NEXT_PUBLIC_TONSSBASE_URL ??
+    "https://api-ompgspdcnyerfpfvgvpj.tonssbase.lunetonss.com";
+  const anonKey =
+    process.env.TONSSBASE_ANON_KEY ?? process.env.NEXT_PUBLIC_TONSSBASE_ANON_KEY;
 
   if (!url || !anonKey) {
     return NextResponse.next({ request });
