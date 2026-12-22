@@ -1,17 +1,21 @@
 import Link from "next/link";
 import { createClient } from "@/utils/tonssbase/server";
-import { Aperture, Cloud, Download, LogIn } from "lucide-react";
+import { isSuperAdmin } from "@/utils/tonssbase/admin";
+import { Aperture, Cloud, Download, LogIn, Shield } from "lucide-react";
 
 export async function Navbar() {
   let isLoggedIn = false;
+  let isAdmin = false;
   try {
     const tonssbase = await createClient();
     if (tonssbase) {
       const { data } = await tonssbase.auth.getUser();
       isLoggedIn = Boolean(data.user);
+      isAdmin = isSuperAdmin(data.user);
     }
   } catch {
     isLoggedIn = false;
+    isAdmin = false;
   }
 
   return (
@@ -52,6 +56,16 @@ export async function Navbar() {
             <Download className="h-3.5 w-3.5 text-[#FFD700]" />
             APK
           </Link>
+
+          {isAdmin && (
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#FF3B30]/50 bg-[#FF3B30]/15 px-3 py-1.5 text-xs font-bold text-[#FF3B30] hover:bg-[#FF3B30]/25 transition-colors"
+            >
+              <Shield className="h-3.5 w-3.5" />
+              Admin
+            </Link>
+          )}
 
           {isLoggedIn ? (
             <Link

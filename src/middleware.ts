@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isSuperAdmin } from "@/utils/tonssbase/admin";
 
 export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_TONSSBASE_URL;
@@ -39,6 +40,20 @@ export async function middleware(request: NextRequest) {
   } = await tonssbase.auth.getUser();
 
   const pathname = request.nextUrl.pathname;
+
+  if (pathname.startsWith("/admin")) {
+    if (!user) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/login";
+      loginUrl.searchParams.set("next", "/admin");
+      return NextResponse.redirect(loginUrl);
+    }
+    if (!isSuperAdmin(user)) {
+      const dashboardUrl = request.nextUrl.clone();
+      dashboardUrl.pathname = "/dashboard";
+      return NextResponse.redirect(dashboardUrl);
+    }
+  }
 
   if (pathname.startsWith("/dashboard") && !user) {
     const loginUrl = request.nextUrl.clone();
