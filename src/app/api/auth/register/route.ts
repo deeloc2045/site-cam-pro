@@ -24,16 +24,76 @@ export async function POST(request: Request) {
       );
     }
 
-    const siteUrl =
-      process.env.NEXT_PUBLIC_SITE_URL || "https://cam.tonssproduction.com";
+    const cleanEmail = email.trim();
+    const cleanDisplayName = displayName?.trim() || undefined;
+    const serviceRoleKey = process.env.TONSSBASE_SERVICE_ROLE_KEY;
+    const baseUrl = (
+      process.env.TONSSBASE_URL ??
+      process.env.NEXT_PUBLIC_TONSSBASE_URL ??
+      "https://api.tonssbase.lunetonss.com"
+    ).replace(/\/$/, "");
 
+    // Si la clé service_role est configurée côté serveur, on crée l'utilisateur déjà confirmé sans envoyer d'e-mail
+    if (serviceRoleKey) {
+      const adminRes = await fetch(`${baseUrl}/auth/v1/admin/users`, {
+        method: "POST",
+        headers: {
+          apikey: serviceRoleKey,
+          Authorization: `Bearer ${serviceRoleKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: cleanEmail,
+          password,
+          email_confirm: true,
+          user_metadata: cleanDisplayName
+            ? { display_name: cleanDisplayName }
+            : {},
+        }),
+      });
+
+      const adminBody = (await adminRes.json()) as {
+        msg?: string;
+        message?: string;
+        error_description?: string;
+      };
+
+      if (!adminRes.ok) {
+        return NextResponse.json(
+          {
+            error:
+              adminBody.msg ||
+              adminBody.message ||
+              adminBody.error_description ||
+              "Impossible de créer le compte.",
+          },
+          { status: adminRes.status }
+        );
+      }
+
+      const { data: loginData, error: loginError } =
+        await tonssbase.auth.signInWithPassword({
+          email: cleanEmail,
+          password,
+        });
+
+      if (loginError) {
+        return NextResponse.json({ error: loginError.message }, { status: 400 });
+      }
+
+      return NextResponse.json({
+        hasSession: Boolean(loginData.session),
+        user: loginData.user,
+      });
+    }
+
+    // Sinon, inscription standard sans redirection e-mail
     const { data, error } = await tonssbase.auth.signUp({
-      email: email.trim(),
+      email: cleanEmail,
       password,
       options: {
-        emailRedirectTo: `${siteUrl}/dashboard`,
         data: {
-          display_name: displayName?.trim() || undefined,
+          display_name: cleanDisplayName,
         },
       },
     });
@@ -42,10 +102,34 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
-    return NextResponse.json({
-      hasSession: Boolean(data.session),
-      user: data.user,
-    });
+    if (data.session) {
+      return NextResponse.json({
+        hasSession: true,
+        user: data.user,
+      });
+    }
+
+    // Tentative de connexion immédiate si l'auto-confirmation est active
+    const { data: signInData, error: signInError } =
+      await tonssbase.auth.signInWithPassword({
+        email: cleanEmail,
+        password,
+      });
+
+    if (!signInError && signInData.session) {
+      return NextResponse.json({
+        hasSession: true,
+        user: signInData.user,
+      });
+    }
+
+    return NextResponse.json(
+      {
+        error:
+          "La confirmation par e-mail est activée sur TonssBase. Désactivez 'Confirm email' dans TonssBase → Authentification ou ajoutez TONSSBASE_SERVICE_ROLE_KEY.",
+      },
+      { status: 400 }
+    );
   } catch (err) {
     return NextResponse.json(
       {

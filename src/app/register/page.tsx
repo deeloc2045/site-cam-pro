@@ -45,9 +45,7 @@ export default function RegisterPage() {
         router.push("/dashboard");
         router.refresh();
       } else {
-        setSuccessMsg(
-          "Compte créé ! Vérifiez votre boîte mail pour confirmer votre adresse, puis connectez-vous."
-        );
+        setSuccessMsg("Compte créé ! Vous pouvez maintenant vous connecter.");
       }
     } catch (err) {
       setError(
