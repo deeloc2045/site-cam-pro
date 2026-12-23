@@ -6,7 +6,7 @@ export async function middleware(request: NextRequest) {
   const url =
     process.env.TONSSBASE_URL ??
     process.env.NEXT_PUBLIC_TONSSBASE_URL ??
-    "https://api-ompgspdcnyerfpfvgvpj.tonssbase.lunetonss.com";
+    "https://api.tonssbase.lunetonss.com";
   const anonKey =
     process.env.TONSSBASE_ANON_KEY ?? process.env.NEXT_PUBLIC_TONSSBASE_ANON_KEY;
 
